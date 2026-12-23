@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 
-export default function ImageLightbox({ imageUrl, onClose }) {
+export default function ImageLightBox({ imageUrl, onClose }) {
 if (!imageUrl) return null;
 
 return (
