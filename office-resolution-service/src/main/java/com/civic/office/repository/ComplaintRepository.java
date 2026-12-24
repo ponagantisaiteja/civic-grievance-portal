@@ -2,6 +2,10 @@ package com.civic.office.repository;
 
 import com.civic.office.entity.Complaint;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import java.util.List;
 import java.util.UUID;
 
@@ -10,4 +14,7 @@ public interface ComplaintRepository extends JpaRepository<Complaint, UUID> {
     List<Complaint> findByStatusIgnoreCaseOrderByPriorityScoreDescCreatedAtDesc(String status);
     List<Complaint> findByAssignedOfficeIgnoreCaseAndStatusIgnoreCaseOrderByPriorityScoreDescCreatedAtDesc(String assignedOffice, String status);
     List<Complaint> findAllByOrderByPriorityScoreDescCreatedAtDesc();
+    @Modifying
+    @Query("UPDATE Complaint c SET c.duplicateOf = null WHERE c.duplicateOf.id = :parentId")
+    void clearDuplicateReferences(@Param("parentId") UUID parentId);
 }

@@ -3,9 +3,12 @@ package com.civic.office.controller;
 import com.civic.office.dto.ResolveRequest;
 import com.civic.office.entity.Complaint;
 import com.civic.office.repository.ComplaintRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -56,11 +59,14 @@ public class OfficeComplaintController {
     }
 
     // DELETE /api/office/complaints/{id}
+    // DELETE /api/office/complaints/{id}
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> deleteComplaint(@PathVariable UUID id) {
         if (!complaintRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
+        complaintRepository.clearDuplicateReferences(id);
         complaintRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
