@@ -13,6 +13,9 @@ public class Complaint {
     @Id
     private UUID id;
 
+    @Column(name = "user_id")
+    private UUID userId;
+
     @Column(name = "citizen_name", nullable = false)
     private String citizenName;
 
