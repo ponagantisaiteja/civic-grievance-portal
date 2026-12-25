@@ -1,10 +1,11 @@
 import { useState, useCallback } from "react";
 import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LandingPage from "./pages/LandingPage";
 import CitizenLogin from "./pages/CitizenLogin";
 import OfficeLogin from "./pages/OfficeLogin";
+import Register from "./pages/Register";
 import CitizenPortal from "./pages/CitizenPortal";
 import OfficePortal from "./pages/OfficePortal";
 import Toast from "./components/Toast";
@@ -12,6 +13,7 @@ import ImageLightbox from "./components/ImageLightbox";
 
 function AppRoutes() {
   const navigate = useNavigate();
+  const { user, token } = useAuth();
   const [toast, setToast] = useState(null);
   const [lightboxUrl, setLightboxUrl] = useState(null);
 
@@ -21,15 +23,20 @@ function AppRoutes() {
   }, []);
 
   const handleNavigate = (target) => {
-    if (target === "home") navigate("/");
-    else if (target === "citizen") navigate("/citizen/login");
-    else if (target === "office") navigate("/office/login");
+    if (target === "home") {
+      navigate("/");
+    } else if (target === "citizen") {
+      navigate(token && user ? "/citizen" : "/citizen/login");
+    } else if (target === "office") {
+      navigate(token && user?.role === "ADMIN" ? "/office" : "/office/login");
+    }
   };
 
   return (
     <>
       <Routes>
         <Route path="/" element={<LandingPage onNavigate={handleNavigate} />} />
+        <Route path="/register" element={<Register showToast={showToast} />} />
         <Route path="/citizen/login" element={<CitizenLogin showToast={showToast} />} />
         <Route path="/office/login" element={<OfficeLogin showToast={showToast} />} />
 
@@ -49,7 +56,7 @@ function AppRoutes() {
         <Route
           path="/office"
           element={
-            <ProtectedRoute role="OFFICE">
+            <ProtectedRoute role="ADMIN">
               <OfficePortal
                 onNavigate={handleNavigate}
                 showToast={showToast}

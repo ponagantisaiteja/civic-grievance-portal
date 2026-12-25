@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { ArrowLeft, Upload, MapPin, Copy, Search, Loader2, CheckCircle2, LogOut } from "lucide-react";
-import { submitComplaint, getComplaintById } from "../lib/api";
+import { useState, useEffect, useCallback } from "react";
+import { ArrowLeft, Upload, MapPin, Copy, Search, Loader2, CheckCircle2, LogOut, History } from "lucide-react";
+import { submitComplaint, getComplaintById, getMyComplaints } from "../lib/api";
 import { StatusBadge, SeverityBadge } from "../components/Badges";
 import { useAuth } from "../context/AuthContext";
 
@@ -9,7 +9,7 @@ export default function CitizenPortal({ onNavigate, showToast, onOpenImage }) {
   const [activeTab, setActiveTab] = useState("submit");
 
   // Submit form state
-  const [citizenName, setCitizenName] = useState(user?.name || "");
+  const [citizenName, setCitizenName] = useState(user?.fullName || user?.name || "");
   const [description, setDescription] = useState("");
   const [region, setRegion] = useState("Karimnagar");
   const [latitude, setLatitude] = useState("18.4386");
@@ -19,10 +19,30 @@ export default function CitizenPortal({ onNavigate, showToast, onOpenImage }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(null);
 
-  // Track state
+  // Track & History state
   const [trackId, setTrackId] = useState("");
   const [tracking, setTracking] = useState(false);
   const [tracked, setTracked] = useState(null);
+  const [myComplaints, setMyComplaints] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+
+  const loadMyComplaints = useCallback(async () => {
+    setLoadingHistory(true);
+    try {
+      const res = await getMyComplaints();
+      setMyComplaints(res.data || []);
+    } catch {
+      // Silently ignore if token is expired; ProtectedRoute will handle redirect on re-login
+    } finally {
+      setLoadingHistory(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === "track") {
+      loadMyComplaints();
+    }
+  }, [activeTab, loadMyComplaints]);
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
@@ -70,7 +90,7 @@ export default function CitizenPortal({ onNavigate, showToast, onOpenImage }) {
       setPreviewUrl(null);
       showToast("Complaint submitted successfully!");
     } catch {
-      showToast("Failed to submit complaint. Check complaint-service on port 8081.", "error");
+      showToast("Failed to submit complaint. Please sign in again if your session expired.", "error");
     } finally {
       setSubmitting(false);
     }
@@ -124,7 +144,9 @@ export default function CitizenPortal({ onNavigate, showToast, onOpenImage }) {
             <div>
               <h1 className="font-bold text-slate-900 text-lg">Citizen Portal</h1>
               <p className="text-xs text-slate-500">
-                {user?.name ? `Signed in as ${user.name}` : "Submit and track civic grievances"}
+                {user?.fullName || user?.name
+                  ? `Signed in as ${user.fullName || user.name}`
+                  : "Submit and track civic grievances"}
               </p>
             </div>
           </div>
@@ -338,7 +360,6 @@ export default function CitizenPortal({ onNavigate, showToast, onOpenImage }) {
 
             {tracked && (
               <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
-                {/* Stepper */}
                 <div className="flex items-center justify-between text-xs font-semibold">
                   {["Submitted", "AI Triaged", "Resolved"].map((label, i) => {
                     const active = stepIndex >= i + 1;
@@ -415,6 +436,47 @@ export default function CitizenPortal({ onNavigate, showToast, onOpenImage }) {
                 )}
               </div>
             )}
+
+            {/* My Complaints History */}
+            <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <History className="w-4 h-4 text-blue-700" />
+                <h3 className="font-bold text-slate-900">My Complaint History</h3>
+              </div>
+
+              {loadingHistory ? (
+                <div className="py-8 flex justify-center text-slate-500 gap-2 text-sm">
+                  <Loader2 className="w-4 h-4 animate-spin" /> Loading your history...
+                </div>
+              ) : myComplaints.length === 0 ? (
+                <p className="text-sm text-slate-500 py-4 text-center">
+                  You haven't submitted any complaints yet.
+                </p>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {myComplaints.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => {
+                        setTrackId(c.id);
+                        setTracked(c);
+                      }}
+                      className="w-full text-left py-3.5 hover:bg-slate-50 px-2 rounded-lg transition flex items-center justify-between gap-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-900 truncate">
+                          {c.category || "Civic Issue"} — {c.region}
+                        </p>
+                        <p className="text-xs text-slate-500 truncate">
+                          {c.aiSummary || c.description}
+                        </p>
+                      </div>
+                      <StatusBadge status={c.status} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </main>
