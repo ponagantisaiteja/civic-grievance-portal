@@ -15,7 +15,6 @@ public interface ComplaintRepository extends JpaRepository<Complaint, UUID> {
     List<Complaint> findByAssignedOfficeIgnoreCaseAndStatusIgnoreCaseOrderByPriorityScoreDescCreatedAtDesc(String assignedOffice, String status);
     List<Complaint> findAllByOrderByPriorityScoreDescCreatedAtDesc();
     @Modifying
-    @Modifying
     @Query("UPDATE Complaint c SET c.duplicateOfId = null WHERE c.duplicateOfId = :parentId")
     void clearDuplicateReferences(@Param("parentId") UUID parentId);
 }
