@@ -2,8 +2,11 @@ import { createContext, useContext, useState } from "react";
 
 const AuthContext = createContext(null);
 
-export const COMPLAINT_API_URL =
-  import.meta.env.VITE_COMPLAINT_API_URL || "https://YOUR-COMPLAINT-SERVICE.onrender.com";
+const RAW_URL =
+  import.meta.env.VITE_COMPLAINT_API_URL || "http://localhost:8081";
+
+// Removes trailing "/api/complaints" if present so /api/auth/* resolves cleanly
+export const COMPLAINT_BASE_URL = RAW_URL.replace(/\/api\/complaints\/?$/, "");
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem("civic_token"));
@@ -20,7 +23,7 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (identifier, password) => {
-    const res = await fetch(`${COMPLAINT_API_URL}/api/auth/login`, {
+    const res = await fetch(`${COMPLAINT_BASE_URL}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier, password }),
@@ -32,7 +35,7 @@ export function AuthProvider({ children }) {
   };
 
   const register = async ({ fullName, email, phone, password }) => {
-    const res = await fetch(`${COMPLAINT_API_URL}/api/auth/register`, {
+    const res = await fetch(`${COMPLAINT_BASE_URL}/api/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fullName, email, phone, password }),
