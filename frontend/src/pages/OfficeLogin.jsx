@@ -57,7 +57,7 @@ return (
             required
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="admin@civic.gov or 9876543210"
+            placeholder="Enter saitejaponaganti0611@gmail.com"
             className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-emerald-500"
         />
         </div>
@@ -70,7 +70,7 @@ return (
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
+            placeholder="Bunny@123"
             className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-emerald-500"
         />
         </div>
